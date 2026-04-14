@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheFly. Planner</title>
+    
+    <!-- Google Fonts: Quicksand for Aesthetic Look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration for Pastel Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FDFBF7', // Off-white warm
+                            pink: '#FAD4D4',
+                            blue: '#D2E0FB',
+                            yellow: '#FEF9D9',
+                            purple: '#E5D4FF',
+                            green: '#D1E9D2',
+                            text: '#4A4A4A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Scrollbar for Aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E5D4FF; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cbaacb; 
+        }
+
+        /* Smooth fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Checkbox Styling */
+        input[type="checkbox"] {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.15em;
+            height: 1.15em;
+            border: 2px solid #E5D4FF;
+            border-radius: 0.35em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="checkbox"]::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: white;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: #cbaacb;
+            border-color: #cbaacb;
+        }
+
+        input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-pastel-bg text-pastel-text min-h-screen flex items-center justify-center p-4 sm:p-8 antialiased selection:bg-pastel-pink selection:text-white">
+
+    <!-- Main App Container -->
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden flex flex-col h-[90vh] max-h-[800px] border border-gray-100 relative">
+        
+        <!-- Header -->
+        <header class="bg-gradient-to-br from-pastel-pink via-pastel-purple to-pastel-blue p-8 pb-10 text-center relative rounded-b-[2.5rem] shadow-sm z-10">
+            <h1 class="text-4xl font-bold text-gray-800 tracking-tight drop-shadow-sm mb-1">TheFly.</h1>
+            <p class="text-sm font-medium text-gray-600 mb-4 opacity-90">Jadwal Harian Estetikmu ✨</p>
+            
+            <div class="bg-white/60 backdrop-blur-md py-2 px-4 rounded-2xl inline-block shadow-sm">
+                <p id="current-date" class="text-sm font-bold text-gray-700"></p>
+            </div>
+        </header>
+
+        <!-- Floating Add Button Area -->
+        <div class="relative -mt-6 z-20 px-8">
+            <div class="bg-white rounded-2xl shadow-lg p-4 border border-gray-50 flex flex-col gap-3">
+                <input type="text" id="task-input" placeholder="Mau ngapain hari ini?" class="w-full bg-gray-50 text-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-purple transition-all placeholder-gray-400">
+                
+                <div class="flex gap-2">
+                    <input type="time" id="time-input" class="bg-gray-50 text-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-purple flex-1">
+                    
+                    <select id="category-input" class="bg-gray-50 text-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-purple flex-1 cursor-pointer appearance-none">
+                        <option value="rutinitas">🔄 Rutinitas</option>
+                        <option value="hobi">🎨 Hobi</option>
+                        <option value="belajar">📚 Belajar</option>
+                        <option value="kerja">💻 Kerja</option>
+                        <option value="santai">☕ Santai</option>
+                    </select>
+                </div>
+                
+                <button onclick="addTask()" class="w-full bg-gray-800 hover:bg-gray-700 text-white rounded-xl py-3 text-sm font-bold transition-all active:scale-95 shadow-md flex justify-center items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    Tambah Kegiatan
+                </button>
+            </div>
+        </div>
+
+        <!-- Task List Area -->
+        <div class="flex-1 overflow-y-auto p-6 pt-8 pb-20 space-y-4" id="task-list">
+            <!-- Tasks will be injected here by JavaScript -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300 z-0 pt-40">
+            <div class="text-6xl mb-4">🌱</div>
+            <p class="text-gray-400 font-medium text-sm text-center px-8">Belum ada jadwal.<br>Yuk, buat hari ini lebih produktif!</p>
+        </div>
+
+        <!-- Custom Notification Modal (Hidden) -->
+        <div id="notification" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4">
+            Pesan Notifikasi
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Data Structure (In-Memory State)
+        let tasks = [
+            { id: 1, title: "Bangun & Stretching", time: "06:00", category: "rutinitas", completed: false },
+            { id: 2, title: "Belajar Coding HTML/CSS", time: "09:00", category: "belajar", completed: false },
+            { id: 3, title: "Mendengarkan Musik / Melukis", time: "16:30", category: "hobi", completed: false },
+        ];
+
+        // Category Styles Mapping
+        const categoryStyles = {
+            'rutinitas': { bg: 'bg-pastel-blue', text: 'text-blue-800', icon: '🔄' },
+            'hobi': { bg: 'bg-pastel-pink', text: 'text-pink-800', icon: '🎨' },
+            'belajar': { bg: 'bg-pastel-purple', text: 'text-purple-800', icon: '📚' },
+            'kerja': { bg: 'bg-pastel-yellow', text: 'text-yellow-800', icon: '💻' },
+            'santai': { bg: 'bg-pastel-green', text: 'text-green-800', icon: '☕' }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDate();
+            renderTasks();
+            
+            // Listen for Enter key on input
+            document.getElementById('task-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        });
+
+        // Set Current Date in Header
+        function updateDate() {
+            const dateElement = document.getElementById('current-date');
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('id-ID', options);
+            dateElement.textContent = today;
+        }
+
+        // Show Custom Notification
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.remove('opacity-0', 'translate-y-4');
+            notif.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                notif.classList.remove('opacity-100', 'translate-y-0');
+                notif.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // Render Task List to DOM
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            const emptyState = document.getElementById('empty-state');
+            
+            taskList.innerHTML = '';
+
+            // Sort tasks by time
+            tasks.sort((a, b) => a.time.localeCompare(b.time));
+
+            if (tasks.length === 0) {
+                emptyState.classList.remove('opacity-0');
+                emptyState.classList.add('opacity-100');
+            } else {
+                emptyState.classList.remove('opacity-100');
+                emptyState.classList.add('opacity-0');
+
+                tasks.forEach((task, index) => {
+                    const style = categoryStyles[task.category];
+                    const isCompleted = task.completed ? 'opacity-50 line-through' : '';
+                    
+                    const taskHTML = `
+                        <div class="animate-fade-in flex items-center p-4 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group" style="animation-delay: ${index * 0.05}s">
+                            
+                            <!-- Checkbox -->
+                            <div class="mr-4">
+                                <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+                            </div>
+                            
+                            <!-- Task Content -->
+                            <div class="flex-1 min-w-0 transition-all ${isCompleted}">
+                                <h3 class="text-gray-800 font-bold truncate">${task.title}</h3>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs font-semibold text-gray-500 bg-gray-50 px-2 py-1 rounded-md flex items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        ${task.time || '--:--'}
+                                    </span>
+                                    <span class="${style.bg} ${style.text} text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wide">
+                                        ${style.icon} ${task.category}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Delete Button -->
+                            <button onclick="deleteTask(${task.id})" class="ml-2 w-8 h-8 flex items-center justify-center rounded-full text-gray-300 hover:text-red-400 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    
+                    taskList.insertAdjacentHTML('beforeend', taskHTML);
+                });
+            }
+        }
+
+        // Add New Task
+        function addTask() {
+            const titleInput = document.getElementById('task-input');
+            const timeInput = document.getElementById('time-input');
+            const categoryInput = document.getElementById('category-input');
+
+            const title = titleInput.value.trim();
+            const time = timeInput.value;
+            const category = categoryInput.value;
+
+            if (!title) {
+                showNotification("Oops! Nama kegiatan tidak boleh kosong 🌸");
+                titleInput.focus();
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(), // Generate unique ID
+                title: title,
+                time: time,
+                category: category,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            
+            // Reset form
+            titleInput.value = '';
+            timeInput.value = '';
+            
+            renderTasks();
+            showNotification("Yay! Kegiatan berhasil ditambahkan ✨");
+        }
+
+        // Toggle Task Completion
+        function toggleTask(id) {
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex !== -1) {
+                tasks[taskIndex].completed = !tasks[taskIndex].completed;
+                renderTasks();
+                
+                if(tasks[taskIndex].completed) {
+                    // Small celebration effect could go here
+                }
+            }
+        }
+
+        // Delete Task
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+            showNotification("Kegiatan dihapus 🗑️");
+        }
+    </script>
+</body>
+</html>
